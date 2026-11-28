@@ -1,0 +1,31 @@
+name: Agoda Availability Monitor
+
+on:
+  schedule:
+    # Runs every 15 minutes (at :07, :22, :37, :52 past each hour to avoid peak queue delays)
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch: # Allows manual testing from the GitHub Actions tab
+
+jobs:
+  check-hotel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright and Chromium
+        run: |
+          pip install playwright
+          playwright install chromium --with-deps
+
+      - name: Check Agoda availability
+        env:
+          GMAIL_SENDER: ${{ secrets.GMAIL_SENDER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GMAIL_RECEIVER: ${{ secrets.GMAIL_RECEIVER }}
+        run: python check_agoda.py
